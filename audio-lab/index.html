@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在浏览器里估算鼓循环的 BPM、找出鼓点，在 16 格上看清楚怎么打。">
+  <title>听音扒鼓 · MPC Sample 图文教程</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="./lab.css">
+  <script type="module" src="./lab.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html">MPC Sample <span>图文教程</span></a>
+    <nav class="chapter-nav" aria-label="相关页面">
+      <a href="../chapters/01-functions.html">硬件入门</a>
+      <a href="../chapters/03c-beat-grid-lab.html">节奏网格实验室</a>
+      <a class="on" aria-current="page" href="./">听音扒鼓</a>
+    </nav>
+  </header>
+  <main class="wrap audio-lab">
+    <div class="tapes"><span class="tape">节奏工具</span></div>
+    <h1>听音扒鼓</h1>
+    <p class="intro">拖入一段鼓循环，看看它大概多快、底鼓和军鼓落在哪里。再照着 16 格，在 MPC Sample 上打一遍。</p>
+    <section class="card" aria-labelledby="fileHeading">
+      <h2 id="fileHeading">1. 放入音频</h2>
+      <div id="dropZone" class="drop-zone">
+        <p>拖入 WAV、MP3 或浏览器能播放的其他音频</p>
+        <button type="button" id="pickFile" class="primary">选择音频</button>
+        <button type="button" id="loadDemo">试试示例</button>
+        <input type="file" id="audioFile" accept="audio/*,.m4a,.wav,.mp3,.flac,.aac,.opus,.ogg" hidden>
+      </div>
+      <p class="note">文件不会上传。建议先用 4–8 小节的鼓循环；单文件最多 40 MB，只分析开头 90 秒。整首成品里的人声、贝斯和多个同时出现的鼓声会影响判断。</p>
+      <p id="status" role="status" aria-live="polite">还没放入音频。</p>
+    </section>
+    <section class="card results" id="result" aria-labelledby="resultsHeading" hidden>
+      <h2 id="resultsHeading">2. 看懂这段节奏</h2>
+      <p id="fileInfo"></p>
+      <audio id="player" aria-label="原始音频" controls preload="metadata"></audio>
+      <p id="bpmGuess"></p>
+      <div class="control-line">
+        <label for="bpm">BPM（速度） <input id="bpm" type="number" min="35" max="260" step="0.1" inputmode="decimal" placeholder="填入 BPM"></label>
+        <div id="alternatives" class="control-line" aria-label="其他可能的速度"></div>
+      </div>
+      <p id="gridStatus" class="note">如果网格不合拍，可以先试半速或倍速，再调整第一拍。</p>
+      <div id="pattern" hidden>
+        <div class="control-line">
+          <label for="startTime">第 1 拍位置（秒） <input id="startTime" type="number" min="0" max="90" step="0.001" inputmode="decimal"></label>
+          <button type="button" id="setStart">用播放位置当第 1 拍</button>
+          <button type="button" id="seekBar">跳到本小节</button>
+        </div>
+        <div class="bar-nav control-line" aria-label="小节">
+          <button type="button" id="prevBar">上一小节</button>
+          <output id="barLabel"></output>
+          <button type="button" id="nextBar">下一小节</button>
+        </div>
+        <div class="grid-wrap" tabindex="0" aria-label="四拍节奏网格，可横向滚动">
+          <table id="grid" aria-label="当前小节鼓点">
+            <thead id="gridHead"></thead>
+            <tbody id="gridBody"></tbody>
+          </table>
+        </div>
+        <p id="rhythm" class="note"></p>
+        <p id="kit"></p>
+        <p><a id="practiceBar" href="../midi-loop/" hidden>拿这一小节去跟打 →</a></p>
+        <details>
+          <summary>鼓声猜错了？按试听结果改一改</summary>
+          <p class="note">点时间可以定位原音；改完会立刻更新上面的鼓格。多种声音同时出现时，一个落点这里只列一种建议。</p>
+          <ul id="hitList"></ul>
+        </details>
+      </div>
+      <p class="note">网格暂按 4/4 拍显示，音色是按频段估算的建议，不是分轨，也不能判断厂牌或原始采样。想在硬件上重打？<a href="../chapters/02-drums-and-beats.html">去「一起写 Beat」</a>。</p>
+    </section>
+  </main>
+</body>
+</html>

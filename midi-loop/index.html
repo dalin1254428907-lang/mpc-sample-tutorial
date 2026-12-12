@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>双向 MIDI 跟练原型 v2 · MPC Sample</title>
+<title>打出你的第一段 Beat · MPC Sample</title>
 <style>
   :root{
     --bg:#14161c; --panel:#1e212b; --panel2:#262a38; --line:#3a4056;
@@ -51,6 +51,7 @@
   @keyframes pulse{from{box-shadow:0 0 0 0 rgba(255,255,255,.0);} to{box-shadow:0 0 0 2px rgba(255,255,255,.85) inset;}}
   .cell.played-ok{background:var(--ok) !important;}
   .cell.played-extra{background:var(--warn) !important;}
+  .cell.played-ok.played-extra{background:linear-gradient(135deg,var(--ok) 70%,var(--warn) 70%) !important;}
   .cell .ms{position:absolute; left:0; right:0; bottom:-15px; font-size:9px; color:var(--dim); text-align:center;}
   .stepnum{display:grid; grid-template-columns:52px repeat(16,1fr); gap:4px; margin-bottom:4px;}
   .stepnum span{font-size:10px; color:var(--dim); text-align:center;}
@@ -73,23 +74,35 @@
   .hint{font-size:12px; color:var(--dim); line-height:1.7; margin-top:8px;}
   #guide{font-size:16px; font-weight:700; color:var(--acc); min-height:24px;}
   #rcNow{font-size:16px; font-weight:700; min-height:24px; margin:8px 0;}
+  a{color:#8ee0ff}
+  .flow-links{display:flex;gap:15px;flex-wrap:wrap;margin:0 0 12px;font-size:13px}
+  .hero{padding:18px}.hero p{margin:8px 0 12px;line-height:1.6}
+  details>summary{cursor:pointer}.locked{opacity:.6}
+  .grid-wrap{overflow-x:auto;padding-bottom:16px}
+  .grid,.stepnum{min-width:488px}
+  .grid-title{margin:10px 0 5px;font-size:13px;color:var(--dim)}
+  @media(prefers-reduced-motion:reduce){ .cell.next{animation:none;outline:2px solid white;} }
   kbd{background:#333; border:1px solid #555; border-bottom-width:2px; border-radius:4px; padding:0 5px; font-size:12px;}
 </style>
 <link rel="stylesheet" href="assets/css/review-mode.css">
 </head>
 <body>
-<h1>🥁 双向 MIDI 跟练原型 v2</h1>
-<div class="sub">闭环：<b>网页示范（发音符到真机出声）→ 你在真垫上跟敲 → 网页判定并画出你敲的谱</b>。谱例：Boom Bap 一小节，88 BPM，军鼓在 2、4 拍。<br>
-⚠️ 每台机器的鼓组垫位都不一样（哪个垫装什么声音由鼓组决定），所以<b>示范/跟练之前必须先做第 2 步「点名校准」</b>，否则网页打的垫和你机器上的声音必然对不上。没有机器也能先试流程：按 <kbd>1</kbd> 踩镲 <kbd>2</kbd> 军鼓 <kbd>3</kbd> 底鼓。<br>📝 发现任何不对的地方：点右下角「✏️ 批注」，点页面上想改的位置写下意见，写完点工具条上的「导出批注」把 .md 文件发我，我照着改。</div>
+<nav class="flow-links" aria-label="本站"><a href="../">首页</a><a href="../chapters/01-functions.html">看图学硬件</a><a href="../audio-lab/">分析音频</a></nav>
+<section class="card hero">
+  <h1>打出你的第一段 Beat</h1>
+  <p>先用军鼓敲第 2、4 拍。听一遍示范，跟着敲两小节，再看哪些敲早、哪些敲晚。</p>
+  <div class="row"><button type="button" class="primary" id="startWeb">直接试打</button><button type="button" id="startMpc">接上我的 MPC Sample</button></div>
+  <div class="hint">没有机器：按键盘 <kbd>2</kbd>，或点网页的军鼓垫。</div>
+</section>
 
-<div class="card" id="cardConnect">
-  <h2>第 1 步 · 连接（照着图做）</h2>
+<details class="card" id="cardConnect">
+  <summary><strong>真机连接</strong> · USB MIDI，推荐电脑 Chrome / Edge</summary>
   <div class="guidepics">
     <div class="pic">
       <div class="cap">图 1 · 接线</div>
       <div class="devrow">
-        <div class="dev">💻 Mac<br>开 Chrome</div>
-        <div class="cable">USB-C 线</div>
+        <div class="dev">💻 电脑<br>开 Chrome / Edge</div>
+        <div class="cable">USB 数据线</div>
         <div class="dev">🎛 MPC Sample<br>插后面板 USB 口</div>
       </div>
       就一根线，两头插好，机器开机。
@@ -97,8 +110,8 @@
     <div class="pic">
       <div class="cap">图 2 · 机器上开 MIDI（SHIFT + PAD 8）</div>
       <div class="minipads" id="miniPads"></div>
-      ① 按住 <b>SHIFT</b> 不放 ② 点右上第二排的 <b>PAD 8</b>（红格）进 MIDI 页<br>
-      ③ <b>MIDI Port 选 USB</b> ④ <b>Pad MIDI In = 开，Pad MIDI Out = 开</b>
+      ① 按住 <b>SHIFT</b> 不放 ② 点从下往上第二排最右的 <b>PAD 8</b>（红格）进 MIDI 页<br>
+      ③ <b>MIDI Port 选 USB</b> ④ <b>Pad MIDI Out = Always</b>（收敲击）。如果想让网页指挥真机出声，再把 <b>Pad MIDI In 设为 On</b>、<b>MIDI In Channel 设为 All 或 1</b>。 <a href="https://www.akaipro.com/guides/mpc-sample/midi_configuration.htm">Akai 官方设置</a>
     </div>
     <div class="pic">
       <div class="cap">图 3 · 网页上选口（下面第 1 步的两个下拉框）</div>
@@ -112,23 +125,25 @@
   </div>
   <div class="row">
     <button id="btnMidi" class="primary">连接 MIDI</button>
-    <span class="status"><span class="dot" id="midiDot"></span><span id="midiState">未连接</span></span>
+    <span class="status"><span class="dot" id="midiDot"></span><span id="midiState" role="status">未连接</span></span>
   </div>
   <div class="row" style="margin-top:8px;">
-    <span class="status">输入（机器→网页）</span><select id="selIn"><option value="all">全部输入</option></select>
-    <span class="status">输出（网页→机器）</span><select id="selOut"><option value="">（选择输出）</option></select>
-    <span class="status">声音来源</span>
-    <select id="selSound"><option value="both">真机 + 网页</option><option value="midi">只真机</option><option value="web">只网页</option></select>
+    <label for="selIn" class="status">输入（机器→网页）</label><select id="selIn"><option value="all">全部输入</option></select>
+    <label for="selOut" class="status">输出（网页→机器）</label><select id="selOut"><option value="">（选择输出）</option></select>
+    <label for="selSound" class="status">示范声音</label>
+    <select id="selSound"><option value="web">只网页（推荐）</option><option value="midi">只真机</option><option value="both">真机 + 网页</option></select>
   </div>
   <div class="hint">最近收到的音符：<b id="lastNote">—</b>（敲一下真垫，这里有数字跳出来 = 入站通了；点下面垫区的垫，机器响 = 出站通了）</div>
-</div>
+</details>
 
-<div class="card" id="cardCalib">
-  <h2>第 2 步 · 点名校准（解决垫位对不上，约 30 秒，做一次就记住）</h2>
+<details class="card" id="cardCalib">
+  <summary><strong>真机三个垫怎么对应？</strong> · 换了鼓组可以重绑</summary>
+  <div class="row" style="margin:10px 0"><button class="primary" id="btnLearn">按提示敲垫校准</button><button id="cancelLearn" hidden>取消</button></div>
+  <p class="hint" id="learnStatus" role="status">不用选 MIDI 输出。网页提示哪种鼓，你就敲机器上的那个垫。</p>
   <div class="status" id="calibState">状态：底鼓 <b id="cs-kick">未校准</b> · 军鼓 <b id="cs-snare">未校准</b> · 踩镲 <b id="cs-hat">未校准</b></div>
-  <div id="rcNow">点「开始点名」：网页会从 PAD 1 到 PAD 16 逐个让你的机器响，你听到哪个是底鼓/军鼓/踩镲，就点对应的按钮。</div>
+  <div id="rcNow">已设置 MIDI 输出？也可以让网页依次试声，再按听到的鼓选择角色。</div>
   <div class="row">
-    <button id="btnRoll" class="primary">🔊 开始点名</button>
+    <button id="btnRoll">🔊 开始点名</button>
     <button id="rcKick" disabled>这是底鼓</button>
     <button id="rcSnare" disabled>这是军鼓</button>
     <button id="rcHat" disabled>这是踩镲</button>
@@ -137,39 +152,37 @@
   </div>
   <div class="hint">点名时下方垫位图会同步高亮正在响的垫；点错了不用慌，重新点名或用下面的手动校准改。绑错垫重复绑定会自动互换，不会丢。</div>
   <details style="margin-top:8px;">
-    <summary class="status" style="cursor:pointer;">备选：手动校准（点按钮 → 自己敲真垫）</summary>
+    <summary class="status" style="cursor:pointer;">只想重绑一个垫？</summary>
     <div class="row" id="calibRow" style="margin-top:8px;"></div>
   </details>
-</div>
+</details>
 
-<div class="card">
-  <h2>第 3 步 · 示范与跟练</h2>
-  <div id="guide">校准完点「示范」听一遍，再点「开始跟练」。</div>
-  <div style="height:8px"></div>
-  <div class="stepnum" id="stepNum"></div>
-  <div class="grid" id="targetGrid"></div>
-  <div style="height:22px"></div>
-  <div class="grid" id="playedGrid"></div>
-  <div class="row" style="margin-top:16px;">
-    <button id="btnDemo" class="primary">▶ 示范（真机出声）</button>
-    <button id="btnPractice" class="primary">🎯 开始跟练（2 小节）</button>
-    <button id="btnStop" disabled>■ 停止</button>
-    <span class="status">BPM <b id="bpmVal">88</b></span>
-    <input type="range" id="bpm" min="70" max="100" value="88" style="width:130px;">
+<section class="card" id="practice" aria-labelledby="practice-title">
+  <h2 id="practice-title">跟着节拍打</h2>
+  <div class="row">
+    <label for="lesson">练习</label><select id="lesson"><option value="first">1 · 军鼓：第 2、4 拍</option><option value="full">2 · Boom Bap：三个鼓一起打</option></select>
+    <label for="bpm">BPM <b id="bpmVal">80</b></label>
+    <input type="range" id="bpm" min="35" max="260" step="0.1" value="80" style="width:130px;">
   </div>
-  <div class="result" id="result" style="margin-top:10px;"></div>
-</div>
+  <div class="row" style="margin:10px 0;">
+    <button id="btnDemo">▶ 听示范</button><button id="btnPractice" class="primary">开始跟打</button><button id="btnStop" disabled>停止</button>
+  </div>
+  <div id="guide" role="status">先听示范。开始后有四拍预备，再跟着白框敲彩色格子。</div>
+  <div class="grid-wrap" aria-label="目标节奏"><div class="stepnum" id="stepNum"></div><div class="grid" id="targetGrid"></div></div>
+  <div class="rolepads" aria-label="网页打击垫">
+    <button class="rolepad kick" id="rp-kick">底鼓 KICK<small>键 3 · MIDI <span id="rn-kick">—</span></small></button>
+    <button class="rolepad snare" id="rp-snare">军鼓 SNARE<small>键 2 · MIDI <span id="rn-snare">—</span></small></button>
+    <button class="rolepad hat" id="rp-hat">踩镲 HI-HAT<small>键 1 · MIDI <span id="rn-hat">—</span></small></button>
+  </div>
+  <div id="attempts" hidden><div class="grid-title">你打的第 1 小节</div><div class="grid-wrap"><div class="grid" id="playedGrid0"></div></div>
+  <div class="grid-title">你打的第 2 小节</div><div class="grid-wrap"><div class="grid" id="playedGrid1"></div></div></div>
+  <div class="result" id="result" role="status" style="margin-top:10px;"></div>
+</section>
 
-<div class="card">
-  <h2>机器垫位图（点垫 = 发音符到真机，也算一次敲击；彩色 = 已校准的角色垫）</h2>
-  <div class="rolepads" style="margin-bottom:12px;">
-    <div class="rolepad hat" id="rp-hat">踩镲 HAT<small>键 1 · 音符 <span id="rn-hat">—</span></small></div>
-    <div class="rolepad snare" id="rp-snare">军鼓 SNARE<small>键 2 · 音符 <span id="rn-snare">—</span></small></div>
-    <div class="rolepad kick" id="rp-kick">底鼓 KICK<small>键 3 · 音符 <span id="rn-kick">—</span></small></div>
-  </div>
+<details class="card"><summary>高级：机器 16 垫试声</summary>
   <div class="pads" id="padGrid"></div>
   <div class="hint">16 垫按音符 36–51 排列、左下起编号（与 MPC 垫号顺序一致是假设，实际以点名/试声为准）。</div>
-</div>
+</details>
 
 <script>
 "use strict";
@@ -180,6 +193,23 @@ const LANES = [
   {id:'kick',  name:'底鼓', color:'kick',  steps:[0,6,10]},
 ];
 const STEPS = 16;
+const importPattern=()=>{
+  try {
+    const raw=new URLSearchParams(location.hash.slice(1)).get('beat');
+    if(!raw||raw.length>500)return null;
+    const item=JSON.parse(raw);
+    if(!Number.isFinite(item?.bpm)||item.bpm<35||item.bpm>260)return null;
+    const pattern={};
+    for(const L of LANES){
+      const steps=item.pattern?.[L.id];
+      if(!Array.isArray(steps)||steps.length>STEPS||steps.some(s=>!Number.isInteger(s)||s<0||s>=STEPS))return null;
+      pattern[L.id]=[...new Set(steps)];
+    }
+    return Object.values(pattern).some(steps=>steps.length)?{bpm:item.bpm,pattern}:null;
+  }catch{return null;}
+};
+const imported=importPattern();
+const stepsFor=lane=>$('lesson').value==='first'?(lane.id==='snare'?[4,12]:[]):$('lesson').value==='imported'?imported.pattern[lane.id]:lane.steps;
 const $=id=>document.getElementById(id);
 /* ============ 垫位映射（点名校准的结果） ============ */
 let notes = {kick:null, snare:null, hat:null};
@@ -197,22 +227,22 @@ function allCalibrated(){ return calib.kick&&calib.snare&&calib.hat; }
 function refreshCalibState(){ for(const L of LANES){ const e=$('cs-'+L.id); if(e) e.textContent = calib[L.id]? ('已校准（音符 '+notes[L.id]+'）') : '未校准'; } }
 /* ============ 音频（网页备用声） ============ */
 let AC = null, master = null;
-function audio(){ if(!AC){ AC = new (window.AudioContext||window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .9; master.connect(AC.destination);} if(AC.state==='suspended') AC.resume(); return AC; }
+function audio(){ if(!AC){ AC = new (window.AudioContext||window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .9; master.connect(AC.destination);} if(AC.state==='suspended') AC.resume().catch(()=>{}); return AC; }
 function noiseBuf(dur){ const ac=audio(), b=ac.createBuffer(1, ac.sampleRate*dur, ac.sampleRate), d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; return b; }
 function playWeb(lane, when){
   const ac=audio(), t=Math.max(when, ac.currentTime);
   if(lane==='kick'){ const o=ac.createOscillator(), g=ac.createGain(); o.type='sine';
     o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(45,t+.12);
     g.gain.setValueAtTime(1,t); g.gain.exponentialRampToValueAtTime(.001,t+.28);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t+.3); }
+    o.connect(g); g.connect(master); trackSource(o); o.start(t); o.stop(t+.3); }
   else if(lane==='snare'){ const src=ac.createBufferSource(); src.buffer=noiseBuf(.18);
     const f=ac.createBiquadFilter(); f.type='bandpass'; f.frequency.value=1800;
     const g=ac.createGain(); g.gain.setValueAtTime(.8,t); g.gain.exponentialRampToValueAtTime(.001,t+.16);
-    src.connect(f); f.connect(g); g.connect(master); src.start(t); src.stop(t+.2); }
+    src.connect(f); f.connect(g); g.connect(master); trackSource(src); src.start(t); src.stop(t+.2); }
   else { const src=ac.createBufferSource(); src.buffer=noiseBuf(.06);
     const f=ac.createBiquadFilter(); f.type='highpass'; f.frequency.value=7000;
     const g=ac.createGain(); g.gain.setValueAtTime(.5,t); g.gain.exponentialRampToValueAtTime(.001,t+.05);
-    src.connect(f); f.connect(g); g.connect(master); src.start(t); src.stop(t+.07); }
+    src.connect(f); f.connect(g); g.connect(master); trackSource(src); src.start(t); src.stop(t+.07); }
 }
 /* ============ MIDI ============ */
 let midiOut=null, midiAccess=null;
@@ -221,7 +251,7 @@ async function connectMIDI(){
   try{
     midiAccess = await navigator.requestMIDIAccess({sysex:false});
     fillPorts(); midiAccess.onstatechange = fillPorts;
-    $('midiDot').classList.add('on');
+    if(midiAccess.inputs.size) $('cardCalib').open=true;
   }catch(e){ $('midiState').textContent='连接被拒绝：'+e.message; }
 }
 function fillPorts(){
@@ -229,48 +259,75 @@ function fillPorts(){
   si.innerHTML='<option value="all">全部输入</option>'; so.innerHTML='<option value="">（选择输出）</option>';
   midiAccess.inputs.forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent=p.name||p.id; si.appendChild(o); });
   midiAccess.outputs.forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent=p.name||p.id; so.appendChild(o); });
-  if(iv) si.value=iv;
-  /* 自动选名字带 Sample 的口，省一步 */
-  if(!ov){ midiAccess.outputs.forEach(p=>{ if(/sample/i.test(p.name||'')) so.value=p.id; }); }
-  if(ov) so.value=ov;
+  const choose = (ports, previous, fallback) => {
+    if(ports.has(previous)) return previous;
+    const matching = Array.from(ports.values()).filter(p=>/sample|akai/i.test(p.name||''));
+    return matching.length===1 ? matching[0].id : fallback;
+  };
+  si.value=choose(midiAccess.inputs,iv,'all');
+  so.value=choose(midiAccess.outputs,ov,'');
   hookInputs();
-  midiOut = so.value? midiAccess.outputs.get(so.value):null;
-  const ni=midiAccess.inputs.size, no=midiAccess.outputs.size;
-  $('midiState').innerHTML = (ni||no)? ('已连接：输入 '+ni+' 个，输出 '+no+' 个'+(midiOut?'（输出已选好）':'，<b>记得在右边选输出口</b>')) : '没检测到 MIDI 设备，检查 USB 线和机器的 MIDI Port=USB 设置';
+  midiOut = so.value ? midiAccess.outputs.get(so.value) : null;
+  const count=midiAccess.inputs.size;
+  $('midiDot').classList.toggle('on', count>0);
+  $('midiState').textContent=count ? '已检测到 MIDI。敲一下机器，确认下面有音符。' : '没收到 MIDI 输入：检查 USB 数据线、MIDI Port = USB 和 Pad MIDI Out = Always。';
+  if(!count && learnQueue.length) stopLearn('MIDI 已断开，重新连接后再校准。');
 }
 function hookInputs(){
   if(!midiAccess) return;
   const sel=$('selIn').value;
   midiAccess.inputs.forEach(p=>{ p.onmidimessage = (sel==='all'||sel===p.id)? onMIDI : null; });
 }
-let calibLane=null;
+let calibLane=null, learnQueue=[];
+const learnOrder=['snare','kick','hat'];
+function promptLearn(){
+  calibLane=learnQueue[0]||null;
+  $('cancelLearn').hidden=!calibLane;
+  $('learnStatus').textContent=calibLane ? '请敲一下机器上的'+LANES.find(l=>l.id===calibLane).name+'垫。' : '三个垫已绑定，现在可以跟打。';
+}
+function stopLearn(text){ learnQueue=[];calibLane=null;$('cancelLearn').hidden=true;$('learnStatus').textContent=text;buildCalib(); }
+function beginLearn(){
+  if(!midiAccess?.inputs.size){$('learnStatus').textContent='先连接 MIDI，再敲真机的垫完成绑定。';$('cardConnect').open=true;return;}
+  if(playing) stopEngine(false);
+  if(rc.on) rcDone();
+  learnQueue=learnOrder.slice();promptLearn();
+}
 function onMIDI(ev){
   const [st, note, vel]=ev.data;
   if((st&0xF0)!==0x90 || vel<=0) return;
-  if(calibLane){ bindRole(calibLane, note); $('lastNote').textContent=note+' → 已绑为'+LANES.find(x=>x.id===calibLane).name; calibLane=null; buildCalib(); flashNote(note); return; }
+  if(calibLane){
+    const lane=calibLane;
+    if(learnQueue.length && learnOrder.slice(0,learnOrder.length-learnQueue.length).some(k=>notes[k]===note)){
+      $('learnStatus').textContent='这个垫刚用过。请敲另一个'+LANES.find(l=>l.id===lane).name+'垫。';
+      return;
+    }
+    bindRole(lane,note);$('lastNote').textContent=note+' → 已绑定'+LANES.find(l=>l.id===lane).name;
+    calibLane=null;buildCalib();flashNote(note);
+    if(learnQueue.length){learnQueue.shift();promptLearn();if(!learnQueue.length)$('practice').scrollIntoView({block:'start'});}
+    return;
+  }
   $('lastNote').textContent = note+'（力度 '+vel+'）';
   const lane=laneOfNote(note);
   flashNote(note); if(lane) flashRole(lane);
-  registerHit(note);
+  if(lane) registerHit(lane,ev.timeStamp);
 }
 function sendNote(note, vel, whenMS){
   if(!midiOut) return;
   const t = whenMS||performance.now();
-  midiOut.send([0x90, note, vel||100], t);
-  midiOut.send([0x80, note, 0], t+120);
+  try {midiOut.send([0x90, note, vel||100], t); midiOut.send([0x80, note, 0], t+100);} catch(e){$('midiState').textContent='MIDI 输出已掉线，重新连接或改用网页声音。';}
 }
 function triggerLane(lane, whenAudio){
   const mode=$('selSound').value;
   if(mode!=='web' && notes[lane]!=null){ const delay = whenAudio? (whenAudio-audio().currentTime)*1000 : 0; sendNote(notes[lane], 100, performance.now()+Math.max(0,delay)); }
   if(mode!=='midi'){ playWeb(lane, whenAudio||audio().currentTime); }
-  flashRole(lane);
+  if(!whenAudio) flashRole(lane);
 }
 /* ============ 点名（roll call） ============ */
 const rc={on:false, idx:0, timer:null, current:null};
 function rcButtons(dis){ ['rcKick','rcSnare','rcHat','rcSkip','rcStop'].forEach(id=>$(id).disabled=dis); $('btnRoll').disabled=!dis; }
 function rcPlay(){
   if(!rc.on) return;
-  if(rc.idx>15 || allCalibrated()){ rcDone(); return; }
+  if(rc.idx>15 || (rc.roles && rc.roles.size===3)){ rcDone(); return; }
   rc.current = 36+rc.idx;
   sendNote(rc.current, 100);
   flashNote(rc.current);
@@ -283,13 +340,16 @@ function rcDone(){
   $('rcNow').innerHTML = allCalibrated()? '✅ 三个角色都点完名了，可以去第 3 步点「示范」了。' : '点名停了。还差的角色可以再点一次「开始点名」，或用手动校准补上。';
 }
 function startRoll(){
-  if(!midiOut){ $('rcNow').innerHTML='⚠️ 先完成第 1 步：连接 MIDI 并选好输出口（图 3），点名靠网页发声给机器，不选输出口机器不会响。'; if($('cardConnect').scrollIntoView) $('cardConnect').scrollIntoView({behavior:'smooth'}); return; }
-  rc.on=true; rc.idx=0; rcButtons(false); rcPlay();
+  if(!midiOut){ $('rcNow').innerHTML='⚠️ 先完成第 1 步：连接 MIDI 并选好输出口（图 3），点名靠网页发声给机器，不选输出口机器不会响。'; $('cardConnect').open=true; if($('cardConnect').scrollIntoView) $('cardConnect').scrollIntoView({behavior:'smooth'}); return; }
+  if(playing) stopEngine(false);
+  if(calibLane) stopLearn('已切换到输出点名。');
+  rc.roles=new Set();rc.on=true; rc.idx=0; rcButtons(false); rcPlay();
 }
 function rcBind(lane){
   if(rc.current==null) return;
   bindRole(lane, rc.current); flashNote(rc.current);
-  if(allCalibrated()){ rcDone(); return; }
+  rc.roles.add(lane);
+  if(rc.roles.size===3){ rcDone(); return; }
   rcNext();
 }
 /* ============ 界面构建 ============ */
@@ -302,14 +362,14 @@ function buildGrid(el, cls){
     for(let s=0;s<STEPS;s++){ const c=document.createElement('div'); c.className='cell'+((s%4===0)?' beat':''); c.id=cls+'-'+L.id+'-'+s; el.appendChild(c); }
   });
 }
-function paintTarget(){ LANES.forEach(L=>L.steps.forEach(s=>{ $('t-'+L.id+'-'+s).classList.add('hit-'+L.color); })); }
+function paintTarget(){ buildGrid($('targetGrid'),'t'); LANES.forEach(L=>stepsFor(L).forEach(s=> $('t-'+L.id+'-'+s).classList.add('hit-'+L.color))); }
 function buildPads(){
   const g=$('padGrid'); g.innerHTML='';
   for(let r=3;r>=0;r--) for(let cix=0;cix<4;cix++){
     const idx=r*4+cix, note=36+idx;
     const d=document.createElement('div'); d.className='pad'; d.id='pad-'+note;
     d.innerHTML='<span class="n">'+note+'</span><span>PAD '+(idx+1)+'</span><span class="role" id="pr-'+note+'"></span>';
-    d.onclick=()=>{ audio(); sendNote(note,100); const lane=laneOfNote(note); if(lane){ playWeb(lane, audio().currentTime); flashRole(lane);} flashNote(note); if(rc.on){ rc.current=note; $('rcNow').innerHTML='🔊 刚响的是 <b>PAD '+(idx+1)+'</b>（音符 '+note+'）— 是哪个角色就点哪个按钮'; } registerHit(note); };
+    d.onclick=()=>{ audio(); sendNote(note,100); const lane=laneOfNote(note); if(lane){ playWeb(lane, audio().currentTime); flashRole(lane);} flashNote(note); if(rc.on){ rc.current=note; $('rcNow').innerHTML='🔊 刚响的是 <b>PAD '+(idx+1)+'</b>（音符 '+note+'）— 是哪个角色就点哪个按钮'; } if(lane && !rc.on) registerHit(lane); };
     g.appendChild(d);
   }
   refreshPadRoles();
@@ -328,7 +388,7 @@ function buildCalib(){
   LANES.forEach(L=>{
     const b=document.createElement('button'); b.id='cal-'+L.id;
     b.textContent='校准'+L.name+(calib[L.id]? '（现在 = '+notes[L.id]+'）':'（未校准）');
-    b.onclick=()=>{ calibLane=L.id; b.classList.add('armed'); b.textContent='请敲一下机器上的'+L.name+'垫…（再点取消）'; b.onclick=()=>{ calibLane=null; buildCalib(); }; };
+    b.onclick=()=>{ if(playing) stopEngine(false); if(rc.on) rcDone(); learnQueue=[];$('cancelLearn').hidden=true;calibLane=L.id; b.classList.add('armed'); b.textContent='请敲一下机器上的'+L.name+'垫…（再点取消）'; b.onclick=()=>{ calibLane=null; buildCalib(); }; };
     const t=document.createElement('button'); t.textContent=L.name+'试声';
     t.onclick=()=>{ audio(); if(notes[L.id]!=null){ triggerLane(L.id); flashNote(notes[L.id]); } };
     row.appendChild(b); row.appendChild(t);
@@ -336,111 +396,141 @@ function buildCalib(){
 }
 /* ============ 播放引擎 ============ */
 let playing=false, mode=null, timerID=null, rafID=null;
-let startCtxTime=0, barDur=0, totalBars=0, expected=[], played=[];
-function bpm(){ return +$('bpm').value; }
-function stepDur(){ return 60/bpm()/4; }
-function startEngine(m){
-  /* 未校准拦截：声音走真机时，没点名必然对不上 */
-  if($('selSound').value!=='web' && !allCalibrated()){
-    $('guide').textContent='⚠️ 还没点名校准：网页不知道你机器上哪个垫是哪个声音，打出来必然对不上。先做第 2 步「开始点名」（约 30 秒），或者把声音来源切成「只网页」先试流程。';
-    if($('cardCalib').scrollIntoView) $('cardCalib').scrollIntoView({behavior:'smooth'});
-    return;
+let startCtxTime=0, barDur=0, interval=0, expected=[], played=[], offsetMS=0;
+const clearPlayed=()=>{
+  for(let b=0;b<2;b++)buildGrid($('playedGrid'+b),'p'+b);
+  $('attempts').hidden=true;
+};
+let generation=0;
+async function startEngine(m){
+  if(playing) return;
+  if(rc.on) rcDone();
+  if(calibLane) stopLearn('校准已暂停；你也可以用网页垫跟打。');
+  if(m==='demo' && $('selSound').value==='midi' && (!midiOut||!allCalibrated())){
+    $('guide').textContent='真机示范需要 MIDI 输出和三个垫的映射。先用网页声音示范。';
+    $('selSound').value='web';
   }
-  audio();
-  mode=m; playing=true; played=[]; expected=[];
-  barDur=stepDur()*STEPS; totalBars = (m==='demo')? 2 : 3;
+  const current=++generation, ac=audio();
+  try { if(ac.state!=='running') await ac.resume(); }
+  catch { $('guide').textContent='声音还没启动。请再点一次「听示范」或「开始跟打」。';return; }
+  if(current!==generation) return;
+  mode=m;playing=true;played=[];expected=[];
+  interval=60/Number($('bpm').value)/4;
+  barDur=interval*STEPS;
+  const totalSteps=(m==='demo'?1:3)*STEPS;
   if(m==='practice'){
-    for(let b=0;b<2;b++) LANES.forEach(L=>L.steps.forEach(s=>{
-      expected.push({lane:L.id, step:s, bar:b, t: barDur + b*barDur + s*stepDur(), hit:false, grade:null, off:0});
+    for(let b=0;b<2;b++) LANES.forEach(L=>stepsFor(L).forEach(s=>{
+      expected.push({lane:L.id,step:s,bar:b,t:barDur+b*barDur+s*interval,hit:false,off:0});
     }));
-    expected.sort((a,b2)=>a.t-b2.t);
-    paintNext();
+    expected.sort((a,b)=>a.t-b.t);
+    clearPlayed();
+    $('result').textContent='';
+    $('attempts').hidden=false;
   }
-  startCtxTime = audio().currentTime + 0.15;
-  let step = (m==='demo')? 0 : -16;
-  const totalSteps = totalBars*STEPS;
-  $('btnDemo').disabled = $('btnPractice').disabled = true; $('btnStop').disabled=false;
-  $('guide').textContent = (m==='demo')? '听示范：谱在亮，机器在打（共 2 小节）' : '预备 1 小节（只听节拍）… 然后跟敲 2 小节！';
-  if(m==='practice') $('result').innerHTML=''; clearPlayed();
-  timerID=setInterval(()=>{
+  startCtxTime=ac.currentTime+.15;
+  offsetMS=performance.now()-ac.currentTime*1000;
+  let step=0, previousBeat=null;
+  $('btnDemo').disabled=$('btnPractice').disabled=$('lesson').disabled=$('bpm').disabled=true;
+  $('btnStop').disabled=false;
+  $('guide').textContent=m==='demo'?'听一小节。白框是当前拍。':'预备：听四拍，先别敲。';
+  const tick=()=>{
     if(!playing) return;
-    const ahead = audio().currentTime + 0.12;
-    while(true){
-      const tAbs = startCtxTime + step*stepDur();
-      if(tAbs > ahead) break;
-      if(step>=totalSteps){ stopEngine(true); return; }
-      if(step>=0){
-        const sInBar = step % STEPS;
-        if(mode==='demo'){ LANES.forEach(L=>{ if(L.steps.includes(sInBar)) triggerLane(L.id, tAbs); }); }
-        else if(mode==='practice' && step < STEPS){ if(sInBar%4===0) playWeb('hat', tAbs); }
+    const now=ac.currentTime;
+    if(now>=startCtxTime+totalSteps*interval+.05){stopEngine(true);return;}
+    while(step<totalSteps && startCtxTime+step*interval<=now+.11){
+      const absolute=startCtxTime+step*interval, s=step%STEPS;
+      if(absolute>=now-.04){
+        if(mode==='demo')LANES.forEach(L=>{if(stepsFor(L).includes(s))triggerLane(L.id,absolute);});
+        if(s%4===0)clickTrack(absolute,s===0);
       }
       step++;
     }
-  }, 30);
+  };
+  timerID=setInterval(tick,25);tick();
   const draw=()=>{
-    if(!playing) return;
-    const now=(audio().currentTime-startCtxTime)/stepDur();
-    const cur=Math.floor(now);
-    document.querySelectorAll('#targetGrid .cell').forEach(c=>c.classList.remove('now'));
-    if(cur>=0 && cur<totalBars*STEPS){ const sb=cur%STEPS; LANES.forEach(L=>{ const c=$('t-'+L.id+'-'+sb); if(c) c.classList.add('now'); }); }
+    if(!playing)return;
+    const cur=Math.floor((ac.currentTime-startCtxTime)/interval);
+    if(cur!==previousBeat){
+      previousBeat=cur;
+      document.querySelectorAll('#targetGrid .now').forEach(c=>c.classList.remove('now'));
+      if(cur>=0 && cur<totalSteps && (mode==='demo'||cur>=STEPS)){
+        if(mode==='practice' && cur%STEPS===0)$('guide').textContent='跟打：第 '+Math.floor(cur/STEPS)+' / 2 小节。';
+        LANES.forEach(L=>$('t-'+L.id+'-'+cur%STEPS).classList.add('now'));
+        if(mode==='demo')LANES.forEach(L=>{if(stepsFor(L).includes(cur%STEPS))flashRole(L.id);});
+      }
+    }
     rafID=requestAnimationFrame(draw);
   };
   draw();
 }
+const scheduledNodes=new Set();
+function trackSource(source){
+  scheduledNodes.add(source);
+  source.addEventListener('ended',()=>scheduledNodes.delete(source),{once:true});
+}
+function clickTrack(t,accent){
+  const ac=audio(), osc=ac.createOscillator(), gain=ac.createGain();
+  osc.frequency.value=accent?1250:830;
+  gain.gain.setValueAtTime(.16,t);gain.gain.exponentialRampToValueAtTime(.001,t+.045);
+  osc.connect(gain);gain.connect(master);trackSource(osc);osc.start(t);osc.stop(t+.05);
+}
 function stopEngine(finished){
-  playing=false; clearInterval(timerID); cancelAnimationFrame(rafID);
-  $('btnDemo').disabled = $('btnPractice').disabled = false; $('btnStop').disabled=true;
-  document.querySelectorAll('#targetGrid .cell').forEach(c=>c.classList.remove('now','next'));
-  if(mode==='practice' && finished) gradePractice();
-  if(finished) $('guide').textContent = (mode==='demo')? '示范结束。点「开始跟练」，轮到你了。' : '跟练结束，看下面的判定。';
+  generation++;
+  playing=false;clearInterval(timerID);cancelAnimationFrame(rafID);
+  if(!finished){
+    scheduledNodes.forEach(n=>{try{n.stop();}catch{}});scheduledNodes.clear();
+    if(midiOut){try{ midiOut.clear(); for(const note of Object.values(notes)){if(note!=null)midiOut.send([0x80,note,0]);} }catch{}}
+  }
+  $('btnDemo').disabled=$('btnPractice').disabled=$('lesson').disabled=$('bpm').disabled=false;$('btnStop').disabled=true;
+  document.querySelectorAll('#targetGrid .now').forEach(c=>c.classList.remove('now'));
+  if(mode==='practice'&&finished)gradePractice();
+  $('guide').textContent=finished ? (mode==='demo'?'示范结束。点「开始跟打」，换你来。':'完成！到下面看敲早、敲晚和漏打。') : '已停止。可以再来一次。';
   mode=null;
 }
-function paintNext(){
-  document.querySelectorAll('#targetGrid .cell').forEach(c=>c.classList.remove('next'));
-  const nxt = expected.find(e=>!e.hit);
-  if(nxt){ const c=$('t-'+nxt.lane+'-'+nxt.step); if(c) c.classList.add('next'); }
+function tapLane(lane,stamp){
+  triggerLane(lane);
+  // Web pads are playable even when hardware has never been mapped.
+  if($('selSound').value==='midi' && (!midiOut||notes[lane]==null))playWeb(lane,audio().currentTime);
+  registerHit(lane,stamp);
 }
-function clearPlayed(){ document.querySelectorAll('#playedGrid .cell').forEach(c=>{ c.classList.remove('played-ok','played-extra','hit-kick','hit-snare','hit-hat'); const m=c.querySelector('.ms'); if(m) m.remove(); }); }
-function registerHit(note){
-  if(mode!=='practice'||!playing) return;
-  const lane=laneOfNote(note); if(!lane) return;
-  const t = audio().currentTime - startCtxTime;
-  played.push({lane, t});
-  let best=null, bestAbs=1e9, bestOff=0;
-  expected.forEach(e=>{ if(e.lane===lane && !e.hit){ const d=t-e.t; if(Math.abs(d)<bestAbs){ bestAbs=Math.abs(d); best=e; bestOff=d; } } });
-  if(best && bestAbs<=0.14){
-    best.hit=true; best.off=bestOff; best.grade = bestAbs<=0.07? 'perfect':'good';
-    drawPlayedCell(best);
-  } else { drawPlayedExtra(lane, t); }
-  paintNext();
-}
-function drawPlayedCell(e){
-  const c=$('p-'+e.lane+'-'+e.step); if(!c) return;
-  c.classList.add('played-ok');
-  const m=document.createElement('span'); m.className='ms'; m.textContent=(e.off>=0?'+':'')+Math.round(e.off*1000)+'ms';
-  c.appendChild(m);
-}
-function drawPlayedExtra(lane, t){
-  const bar = Math.floor(t/barDur)-1; if(bar<0) return;
-  const step = Math.round((t - barDur - bar*barDur)/stepDur())%STEPS;
-  const c=$('p-'+lane+'-'+step); if(c) c.classList.add('played-extra');
+function registerHit(lane,stamp){
+  if(mode!=='practice'||!playing)return;
+  const ac=audio(), at=Number.isFinite(stamp)&&Math.abs(performance.now()-stamp)<2000 ? (stamp-offsetMS)/1000 : ac.currentTime;
+  const t=at-startCtxTime;
+  if(t<barDur||t>=3*barDur)return;
+  const bar=Math.floor(t/barDur)-1;
+  played.push({lane,t});
+  const tolerance=Math.min(.14,interval*.78);
+  let best=null,bestAbs=tolerance;
+  for(const target of expected){
+    if(target.lane!==lane||target.hit)continue;
+    const delta=Math.abs(t-target.t);
+    if(delta<=bestAbs){best=target;bestAbs=delta;}
+  }
+  if(best){
+    best.hit=true;best.off=t-best.t;
+    const cell=$('p'+best.bar+'-'+lane+'-'+best.step);
+    cell.classList.add('played-ok');
+    const ms=Math.round(best.off*1000);
+    cell.title=ms===0?'踩在拍上':(ms<0?'早 ':'晚 ')+Math.abs(ms)+' ms';
+    const mark=document.createElement('span');mark.className='ms';mark.textContent=(ms>0?'+':'')+ms;cell.appendChild(mark);
+  }else{
+    const s=Math.min(STEPS-1,Math.round((t-(bar+1)*barDur)/interval));
+    const cell=$('p'+bar+'-'+lane+'-'+s);cell.classList.add('played-extra');cell.title=cell.title?cell.title+' · 此格也有额外敲击':'额外敲击';
+  }
 }
 function gradePractice(){
-  const tot=expected.length, hit=expected.filter(e=>e.hit);
-  const perf=hit.filter(e=>e.grade==='perfect').length, good=hit.filter(e=>e.grade==='good').length;
-  const miss=tot-hit.length;
-  const extra = played.length - hit.length;
-  const avg = hit.length? Math.round(hit.reduce((a,e)=>a+e.off,0)/hit.length*1000):0;
-  const tend = hit.length? (avg>15?'整体偏<b>拖</b>':(avg<-15?'整体偏<b>抢</b>':'整体很稳')):'';
-  $('result').innerHTML =
-    '目标 '+tot+' 下 · 命中 <span class="good">'+hit.length+'</span>（完美 '+perf+' · 良好 '+good+'）· 漏敲 <span class="poor">'+miss+'</span> · 多敲 <span class="mid">'+Math.max(0,extra)+'</span><br>'+
-    (hit.length? '平均偏差 '+avg+'ms — '+tend+'。' : '一个都没对上：先检查点名校准和声音来源。')+
-    '<br><span style="color:var(--dim);font-size:12px;">上面是你敲的谱：绿色 = 对上了（格子下是偏差毫秒），橙色 = 多敲/敲错位置。</span>';
+  const hit=expected.filter(e=>e.hit), miss=expected.length-hit.length;
+  for(const target of expected){if(!target.hit){const c=$('p'+target.bar+'-'+target.lane+'-'+target.step);c.style.borderColor='var(--bad)';c.title='漏敲';}}
+  const early=hit.filter(e=>e.off<-.045).length, late=hit.filter(e=>e.off>.045).length;
+  const extra=played.length-hit.length;
+  const tip=!hit.length?($('lesson').value==='first'?'先把速度调低，用军鼓敲第 2、4 拍。':'先放慢，多听一遍示范，选一种鼓跟打。') : late>early?'有些音落在拍后。先放慢 5 BPM，听到拍点就落手。' : early>late?'有些音抢在拍前。先跟着节拍数 1、2、3、4，再落手。' : miss||extra?'下一轮先只顾一种鼓，把落点打稳。':($('lesson').value==='first'?'这轮打稳了！可以切到 Boom Bap。':'这轮打稳了！');
+  $('result').textContent='命中 '+hit.length+' / '+expected.length+' · 敲早 '+early+' · 敲晚 '+late+' · 漏敲 '+miss+' · 多敲 '+extra+'。'+tip+' 绿色＝命中、橙色＝多敲、红框＝漏敲。数字为毫秒，负值偏早。';
 }
 /* ============ 事件绑定 ============ */
 $('btnMidi').onclick=connectMIDI;
 $('selIn').onchange=hookInputs;
-$('selOut').onchange=()=>{ if(midiAccess) midiOut = $('selOut').value? midiAccess.outputs.get($('selOut').value):null; if(midiOut) $('midiState').innerHTML='输出已选：<b>'+($('selOut').selectedOptions[0]?.textContent||'')+'</b>'; };
+$('selOut').onchange=()=>{ if(midiAccess) midiOut = $('selOut').value? midiAccess.outputs.get($('selOut').value):null; if(midiOut) $('midiState').textContent='输出已选：'+($('selOut').selectedOptions[0]?.textContent||''); };
 $('btnDemo').onclick=()=>startEngine('demo');
 $('btnPractice').onclick=()=>startEngine('practice');
 $('btnStop').onclick=()=>stopEngine(false);
@@ -451,17 +541,33 @@ $('rcSnare').onclick=()=>rcBind('snare');
 $('rcHat').onclick=()=>rcBind('hat');
 $('rcSkip').onclick=rcNext;
 $('rcStop').onclick=rcDone;
+$('btnLearn').onclick=beginLearn;
+$('cancelLearn').onclick=()=>stopLearn('已取消。已经绑定的垫保留不变。');
+$('startWeb').onclick=()=>{
+  $('selSound').value='web';
+  if(calibLane)stopLearn('已切换到网页打击垫。');
+  $('practice').scrollIntoView({block:'start'});$('btnDemo').focus({preventScroll:true});
+};
+$('startMpc').onclick=()=>{$('cardConnect').open=true;$('cardConnect').scrollIntoView({block:'start'});$('btnMidi').focus({preventScroll:true});};
+$('lesson').onchange=()=>{paintTarget();clearPlayed();$('result').textContent='';$('guide').textContent='先听示范，再跟着节拍打。';};
 document.querySelectorAll('.rolepad').forEach(rp=>{
   const lane=rp.id.replace('rp-','');
-  rp.onclick=()=>{ audio(); if(notes[lane]!=null){ triggerLane(lane); registerHit(notes[lane]); } else { playWeb(lane, audio().currentTime); flashRole(lane); } };
+  rp.onclick=e=>tapLane(lane,e.timeStamp);
 });
 document.addEventListener('keydown',e=>{
   const map={'1':'hat','2':'snare','3':'kick'};
-  if(map[e.key] && !e.repeat){ audio(); const lane=map[e.key]; if(notes[lane]!=null){ triggerLane(lane); registerHit(notes[lane]); } else { playWeb(lane, audio().currentTime); flashRole(lane); } }
+  if(!map[e.key]||e.repeat||e.metaKey||e.ctrlKey||e.altKey||e.target.closest?.('input,select,textarea,[contenteditable]')||e.defaultPrevented)return;
+  if(document.querySelector('[role="dialog"][aria-modal="true"]'))return;
+  e.preventDefault();tapLane(map[e.key],e.timeStamp);
 });
-/* init */
-buildMiniPads(); buildNums(); buildGrid($('targetGrid'),'t'); buildGrid($('playedGrid'),'p'); paintTarget(); buildPads(); buildCalib(); refreshNoteLabels(); refreshCalibState();
-if(!('requestMIDIAccess' in navigator)) $('midiState').textContent='当前浏览器不支持 Web MIDI（请用桌面版 Chrome）— 但网页声音 + 屏幕垫仍可完整试流程';
+if(imported){
+  $('lesson').append(new Option('我刚分析的小节','imported'));
+  $('lesson').value='imported';$('bpm').value=imported.bpm;$('bpmVal').textContent=$('bpm').value;
+  $('guide').textContent='已带入鼓格和速度（没有上传原音频）。先听示范，再跟打。';
+}
+buildMiniPads();buildNums();paintTarget();clearPlayed();buildPads();buildCalib();refreshNoteLabels();
+if(!('requestMIDIAccess' in navigator))$('midiState').textContent='当前浏览器不支持 Web MIDI，请换电脑 Chrome / Edge（HTTPS）。现在也能用网页垫跟打。';
+
 </script>
 <script src="assets/js/review-mode.js" defer></script>
 </body>

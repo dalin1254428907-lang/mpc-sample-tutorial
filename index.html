@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap">
   <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="stylesheet" href="./assets/css/start-here.css">
 <script>
 (function(){try{var p=new URLSearchParams(location.search).get('annotate'),k='mpcAnnotate';
 if(p==='1')sessionStorage.setItem(k,'1');else if(p==='0'){sessionStorage.removeItem(k);sessionStorage.removeItem('mpcReview:v1:mode');}
@@ -52,6 +53,16 @@ var s=document.createElement('script');s.src='assets/js/review-mode.js';s.defer=
 <h1 class="cover-title">MPC Sample</h1>
 
 <p class="cover-sub">硬件全图解 <span class="dot">·</span> 图文教程</p>
+<section class="start-here" aria-labelledby="start-title">
+  <p class="start-tag">START HERE / 第一个 BEAT</p>
+  <h2 id="start-title">第一次用 MPC Sample？先打四下。</h2>
+  <p>先跟着节拍敲军鼓，再加底鼓和踩镲。不用会乐理，没买机器也能开始。</p>
+  <div class="start-options">
+    <a class="start-main" href="./midi-loop/">开始跟打 <span>接真机，或用键盘 / 触屏</span></a>
+    <a href="./chapters/01-functions.html">认识机器 <span>看图学开机、录节奏、保存</span></a>
+    <a href="./audio-lab/">分析一段音频 <span>估 BPM，看看底鼓、军鼓和踩镲落在哪</span></a>
+  </div>
+</section>
 
 <!-- 由 tools/build_figures.py 生成，请修改 _data/*.yml 后重新生成 -->
 <figure class="fig-wrap" id="fig-overview">

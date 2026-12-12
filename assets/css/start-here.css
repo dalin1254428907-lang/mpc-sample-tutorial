@@ -1,0 +1,9 @@
+/* Keep the first action above the full hardware diagram. */
+.start-here { background:#171820; color:#f5f5f5; border:1px solid #393b4a; border-radius:16px; padding:clamp(16px,4vw,32px); margin: 0 0 24px; }
+.start-here .start-tag {color:#ffce66; font:700 .78rem ui-monospace,monospace; letter-spacing:.13em;margin:0 0 8px}
+.start-here h2 {margin:.15em 0;border:0;padding:0;font-size:clamp(1.4rem,4vw,2.25rem)}
+.start-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px;margin-top:16px}
+.start-options a {display:block;padding:12px 14px;border:1px solid #4d5064;border-radius:10px;color:#f5f5f5;background:#232633;font-weight:800;text-decoration:none}
+.start-options a.start-main {background:#ffce66;color:#211c14;border-color:#ffce66}
+.start-options a span {display:block;font-size:.83em;font-weight:500;margin-top:4px}
+.start-options a:hover,.start-options a:focus-visible {outline:2px solid #00e5ff;outline-offset:2px}
